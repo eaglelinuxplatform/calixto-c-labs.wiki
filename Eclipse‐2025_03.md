@@ -1,94 +1,58 @@
-## 1. Generate the Software Development Kit (SDK) for application development
+## 1. Install the Software Development Kit (SDK) on the host machine for application development
 
->Use the Yocto repositories suitable for the target device to generate the Board Support Package (BSP).
+>Follow the Yocto repository suitable for the target device to generate the SDK and install it on the host machine.
 
->[!Note] 
->Skip this step if the BSP has already been created.
-
-  * [meta-calixto-nxp](https://github.com/eaglelinuxplatform/meta-calixto-nxp)
-  * [meta-calixto-rz](https://github.com/eaglelinuxplatform/meta-calixto-rz)
-  * [meta-calixto-ti](https://github.com/eaglelinuxplatform/meta-calixto-ti)
- 
->Add IDE Support to the BSP.
-
-    bitbake meta-ide-support
-
->Generate the SDK for the target device
-
-    bitbake <IMAGE> -c populate_sdk
->
-    curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
->
-    chmod a+x ~/bin/repo
->		 		
-    export PATH=~/bin:$PATH
-
->Create a work directory    
-
-    cd /home/${USER}/                         
-> 
-    mkdir calixto-yocto-bsp && cd calixto-yocto-bsp
-
->Install the Calixto Linux BSP repo    
-
-    repo init -u https://github.com/eaglelinuxplatform/calixto-manifest -b scarthgap -m cs-imx-6.6.52-2.2.0.xml
-
->Download the Yocto Project Layers
-
-     repo sync    
-
->Install packages required for building the images
-
-     sudo ./install_prerequisites.sh 
+   | Yocto Repository | Targets |
+   | :--- | :--- |
+   | [meta-calixto-nxp](https://github.com/eaglelinuxplatform/meta-calixto-nxp) | i.MX93 Versa, i.MX6ULL Versa, i.MX6ULL Tiny, i.MX6ULL Stamp |
+   | [meta-calixto-rz](https://github.com/eaglelinuxplatform/meta-calixto-rz) | RZ/G2L Versa, RZ/V2L Versa, RZ/G2L Optima, RZ/V2L Optima, RZ/G2UL Tiny | 
+   | [meta-calixto-ti](https://github.com/eaglelinuxplatform/meta-calixto-ti) | AM335x Versa NXT, AM335x Stamp, AM335x Stamp NXT, AM335x Tiny, AM335x Tiny NXT | 
      
-## 2. Create the build directory
 
->[!Note] 
->Select `distro` and `machine` from the table and use it in the following commands
+## 2. Install Eclipse on Host machine
 
-   | `distro` | Description |
-   | :--- | :--- |
-   | `fsl-imx-fb` | Frame Buffer graphics - no X11 or Wayland |
-   | `fsl-imx-wayland` | Pure wayland graphics | 
-   | `fsl-imx-xwayland` | wayland graphics and X11 |
+>Download Eclipse version 2025-03 Tarball from the website
 
+  * [Eclipse_2025-03](https://www.eclipse.org/downloads/packages/release/2025-03/r)
 
-   | `machine` | Description |
-   | :--- | :--- |
-   | `imx6ull-tiny256` | i.MX6ULL Processor,256MB DDR3L RAM,Tiny SOM family |
-   | `imx6ull-tiny512` | i.MX6ULL Processor,256MB DDR3L RAM,Tiny SOM family |
-   | `imx6ull-tiny1024` | i.MX6ULL Processor,1024MB DDR3L RAM,Tiny SOM family |
+>Create a directory to extract the Tarball
 
->Configure the `distro` and `machine`. Create a build directory for the BSP build
-       
-    DISTRO=<distro> MACHINE=<machine> source calixto-setup-release.sh -b build_dir        
-    
-## 3. Build an Image
-
->Setup the environment
-    
-    cd calixto_workdir
+    mkdir -P /home/${USER}/eclipse_installer
 >
-    source setup-environment build_dir
-       
+    cd /home/${USER}/eclipse_installer
+
+>Extract the Eclipse Tarball to the created directory
+   
+    tar xfvp /home/${USER}/Downloads/eclipse-inst-jre-linux64.tar.gz -C .
+
+>Run the eclipse installer
+
+    ./eclipse-inst
+             
+>Choose **Eclipse IDE for C/C++ Developers** and click **Install**.
+
+<img src="https://github.com/user-attachments/assets/73844cb3-5714-4dde-99cf-57473d858d73" width="600"/><br>
+
+>Select the **Installation Folder** and **Accept** the user agreement to finish the installation.
+    
+## 3. Open Eclipse IDE
+
+>Open Terminal and setup the toolchain
+    
+    source <SDK_PATH>/environment-setup-<ARCH>-poky-linux
+
 >[!Note] 
->Select `image` from the table and use it in the following commands.
+>SDK_PATH refers to the directory where the SDK is installed. ARCH denotes the target architecture and can typically be found within the installed SDK folder.
 
-   | `image` | Description | Supported Distros |
-   | :--- | :--- | :--- |
-   | `core-image-minimal` | A Small image that only allows a device to boot | fsl-imx-fb, fsl-imx-wayland, fsl-imx-xwayland |
-   | `core-image-base` | A console-only image that fully supports the target device hardware | fsl-imx-fb, fsl-imx-wayland, fsl-imx-xwayland |
-   | `core-image-sato` | An image with Sato, a mobile environment and visual style for mobile devices | fsl-imx-xwayland |
-   | `imx-image-core` | An i.MX image with i.MX test applications to be used for Wayland backends | fsl-imx-fb, fsl-imx-wayland, fsl-imx-xwayland |
-   | `fsl-image-machine-test` | An FSL Community i.MX core image with console environment - no GUI interface | fsl-imx-fb, fsl-imx-wayland, fsl-imx-xwayland |
-   | `imx-image-multimedia` | Builds an i.MX image with a GUI without any Qt content | fsl-imx-fb, fsl-imx-wayland, fsl-imx-xwayland |
-   | `imx-image-full` | Builds an opensource Qt 6 image with Machine Learning features | fsl-imx-fb, fsl-imx-wayland, fsl-imx-xwayland |
+>Launch Eclipse IDE from the same Terminal window
 
->Run bitbake command to initiate the build process
+    cd ./<ECLIPSE_INSTALLED_PATH>/eclipse
 
-    bitbake <image>                                  
+>[!Note] 
+>ECLIPSE_INSTALLED_PATH refers to the directory where the eclipse is installed.
 
-## 4. Output Image Location
+
+## 4. Install Yocto Plugin on Eclipse IDE
 
 >Yocto generated images will be in the following directory   
 
